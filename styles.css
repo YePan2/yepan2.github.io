@@ -353,10 +353,23 @@ main {
 
 .education-list article {
   display: grid;
-  grid-template-columns: 156px minmax(0, 1fr);
+  grid-template-columns: 156px minmax(0, 1fr) 156px;
   gap: 24px;
+  align-items: start;
   padding: 24px 0;
   border-bottom: 1px solid var(--soft-line);
+}
+
+.education-body {
+  min-width: 0;
+}
+
+.education-logo {
+  display: block;
+  width: 156px;
+  height: 88px;
+  align-self: center;
+  object-fit: contain;
 }
 
 .date {
@@ -417,6 +430,16 @@ footer p {
 @media (max-width: 1000px) {
   .publication {
     grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .education-list article {
+    grid-template-columns: 156px minmax(0, 1fr);
+  }
+
+  .education-logo {
+    grid-column: 2;
+    width: 132px;
+    height: 72px;
   }
 
   .publication-figure {
@@ -543,6 +566,11 @@ footer p {
   .education-list article {
     grid-template-columns: 1fr;
     gap: 7px;
+  }
+
+  .education-logo {
+    grid-column: 1;
+    margin-top: 8px;
   }
 
   .publication {
