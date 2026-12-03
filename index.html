@@ -294,16 +294,9 @@
       const sections = Array.from(document.querySelectorAll("main > section[id]"));
       const navLinks = document.querySelectorAll(".side-nav a, .top-tabs a");
       let navUpdatePending = false;
+      let navigationLocked = Boolean(location.hash);
 
-      function updateActiveNavigation() {
-        navUpdatePending = false;
-        let currentSection = sections[0].id;
-        for (const section of sections) {
-          if (section.getBoundingClientRect().top <= 220) currentSection = section.id;
-        }
-        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 12) {
-          currentSection = sections[sections.length - 1].id;
-        }
+      function setActiveNavigation(currentSection) {
         for (const link of navLinks) {
           const active = link.hash === `#${currentSection}`;
           link.classList.toggle("active", active);
@@ -312,15 +305,54 @@
         }
       }
 
+      function sectionInView() {
+        let currentSection = sections[0].id;
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= 220) currentSection = section.id;
+        }
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 12) {
+          currentSection = sections[sections.length - 1].id;
+        }
+        return currentSection;
+      }
+
+      function updateActiveNavigation() {
+        navUpdatePending = false;
+        const selected = sections.find((section) => `#${section.id}` === location.hash);
+        setActiveNavigation(navigationLocked && selected ? selected.id : sectionInView());
+      }
+
       function scheduleNavigationUpdate() {
         if (navUpdatePending) return;
         navUpdatePending = true;
         requestAnimationFrame(updateActiveNavigation);
       }
 
+      for (const link of navLinks) {
+        link.addEventListener("click", () => {
+          navigationLocked = true;
+          setActiveNavigation(link.hash.slice(1));
+        });
+      }
+
+      function followScroll() {
+        navigationLocked = false;
+        scheduleNavigationUpdate();
+      }
+
+      window.addEventListener("wheel", followScroll, { passive: true });
+      window.addEventListener("touchstart", followScroll, { passive: true });
+      window.addEventListener("keydown", (event) => {
+        if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) {
+          followScroll();
+        }
+      });
       window.addEventListener("scroll", scheduleNavigationUpdate, { passive: true });
       window.addEventListener("resize", scheduleNavigationUpdate);
-      window.addEventListener("hashchange", scheduleNavigationUpdate);
+      window.addEventListener("hashchange", () => {
+        navigationLocked = true;
+        scheduleNavigationUpdate();
+      });
       window.addEventListener("load", scheduleNavigationUpdate);
       scheduleNavigationUpdate();
     </script>
