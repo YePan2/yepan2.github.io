@@ -22,7 +22,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=7" />
+    <link rel="stylesheet" href="styles.css?v=8" />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -54,7 +54,7 @@
         </div>
 
         <nav class="side-nav" aria-label="Page sections">
-          <a class="active" href="#about">About</a>
+          <a class="active" href="#about" aria-current="location">About</a>
           <a href="#publications">Publications</a>
           <a href="#education">Education</a>
           <a href="#contact">Contact</a>
@@ -73,7 +73,7 @@
 
       <main id="main-content">
         <nav class="top-tabs" aria-label="Page navigation">
-          <a href="#about">About Me</a>
+          <a class="active" href="#about" aria-current="location">About Me</a>
           <a href="#publications">Publications</a>
           <a href="#education">Education</a>
           <a href="#contact">Contact</a>
@@ -290,5 +290,39 @@
         </footer>
       </main>
     </div>
+    <script>
+      const sections = Array.from(document.querySelectorAll("main > section[id]"));
+      const navLinks = document.querySelectorAll(".side-nav a, .top-tabs a");
+      let navUpdatePending = false;
+
+      function updateActiveNavigation() {
+        navUpdatePending = false;
+        let currentSection = sections[0].id;
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top <= 220) currentSection = section.id;
+        }
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 12) {
+          currentSection = sections[sections.length - 1].id;
+        }
+        for (const link of navLinks) {
+          const active = link.hash === `#${currentSection}`;
+          link.classList.toggle("active", active);
+          if (active) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      }
+
+      function scheduleNavigationUpdate() {
+        if (navUpdatePending) return;
+        navUpdatePending = true;
+        requestAnimationFrame(updateActiveNavigation);
+      }
+
+      window.addEventListener("scroll", scheduleNavigationUpdate, { passive: true });
+      window.addEventListener("resize", scheduleNavigationUpdate);
+      window.addEventListener("hashchange", scheduleNavigationUpdate);
+      window.addEventListener("load", scheduleNavigationUpdate);
+      scheduleNavigationUpdate();
+    </script>
   </body>
 </html>
